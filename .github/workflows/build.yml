@@ -1,0 +1,112 @@
+name: Build AeroFly L900 (APK + IPA)
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-android-apk:
+    name: Analyze, Test & Build Android APK
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze Dart code
+        run: flutter analyze --no-fatal-infos
+
+      - name: Run unit & widget tests
+        run: flutter test
+
+      - name: Build Release APK
+        run: flutter build apk --release
+
+      - name: Rename APK for Release
+        run: cp build/app/outputs/flutter-apk/app-release.apk build/app/outputs/flutter-apk/AeroFly-L900-Android.apk
+
+      - name: Upload Android APK Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AeroFly-L900-Android-APK
+          path: build/app/outputs/flutter-apk/AeroFly-L900-Android.apk
+
+  build-ios-ipa:
+    name: Build iOS IPA (Unsigned for AltStore/Sideloadly/Xcode)
+    runs-on: macos-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Flutter
+        uses: subosito/flutter-action@v2
+        with:
+          channel: 'stable'
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Build iOS Release (No Codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Package Unsigned IPA
+        run: |
+          mkdir -p build/ios/ipa/Payload
+          cp -r build/ios/iphoneos/Runner.app build/ios/ipa/Payload/
+          cd build/ios/ipa
+          zip -r AeroFly-L900-iOS.ipa Payload
+
+      - name: Upload iOS IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: AeroFly-L900-iOS-IPA
+          path: build/ios/ipa/AeroFly-L900-iOS.ipa
+
+  create-release:
+    name: Create GitHub Release (APK + IPA)
+    needs: [ build-android-apk, build-ios-ipa ]
+    runs-on: ubuntu-latest
+    steps:
+      - name: Download Android APK
+        uses: actions/download-artifact@v4
+        with:
+          name: AeroFly-L900-Android-APK
+          path: release-assets
+
+      - name: Download iOS IPA
+        uses: actions/download-artifact@v4
+        with:
+          name: AeroFly-L900-iOS-IPA
+          path: release-assets
+
+      - name: Publish Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: AeroFly L900 v1.0.${{ github.run_number }} (APK + IPA)
+          body: |
+            Build automático do **AeroFly L900** (LYZRC L900 / L900 Pro):
+            - `AeroFly-L900-Android.apk` — Instalador Android
+            - `AeroFly-L900-iOS.ipa` — iPhone/iPad (Sideloadly / AltStore / Xcode)
+          files: |
+            release-assets/AeroFly-L900-Android.apk
+            release-assets/AeroFly-L900-iOS.ipa

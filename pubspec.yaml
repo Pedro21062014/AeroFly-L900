@@ -1,0 +1,25 @@
+name: aerofly_l900
+description: "AeroFly L900 — Interface estilo DJI Fly com controle Wi-Fi/UDP compatível com L900/RX Drone, Auto-RTH preditivo (Bateria x Distância x Altura), Follow Me, Órbita 360° e Waypoints."
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.5.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  cupertino_icons: ^1.0.8
+  shared_preferences: ^2.3.2
+  geolocator: ^13.0.1
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  flutter_lints: ^5.0.0
+
+flutter:
+  uses-material-design: true
+  assets:
+    - assets/icon/app_icon.png
+    - assets/images/drone_hero.png
