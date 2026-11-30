@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:typed_data';
 import 'dart:ui' show Offset;
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';

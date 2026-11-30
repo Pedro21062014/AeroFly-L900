@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 class DjiTheme {
   static const Color bgDeep = Color(0xFF09111E);
+  static const Color bgPrimary = bgDeep;
   static const Color bgSurface = Color(0xFF111B2E);
   static const Color bgCard = Color(0xFF162238);
   static const Color hudPanel = Color(0xC90B1220);
@@ -23,6 +24,8 @@ class DjiTheme {
     color: textPrimary,
     fontWeight: FontWeight.w600,
   );
+
+  static ThemeData get darkTheme => buildTheme();
 
   static ThemeData buildTheme() {
     return ThemeData(
