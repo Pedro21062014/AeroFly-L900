@@ -28,6 +28,12 @@ void main() {
     expect(find.text('RTH'), findsOneWidget);
     expect(find.text('Modos'), findsOneWidget);
 
+    // Abre menu Configurações 5 abas (Safety / Control / Camera / Transmission / About)
+    await tester.tap(find.byIcon(Icons.more_horiz));
+    await tester.pump(const Duration(milliseconds: 100));
+    expect(find.text('Safety'), findsOneWidget);
+    expect(find.text('Transmission'), findsOneWidget);
+
     // Desmonta árvore e encerra timers periódicos limpos antes do fim do teste
     await tester.pumpWidget(const SizedBox.shrink());
     await tester.pump(Duration.zero);

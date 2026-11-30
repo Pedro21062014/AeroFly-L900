@@ -228,7 +228,7 @@ class HomeScreen extends StatelessWidget {
   Widget _buildAcademyCard(DroneTelemetry t, FlightSettings s) {
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
         color: DjiTheme.bgSurface,
         borderRadius: BorderRadius.circular(14),
@@ -239,33 +239,41 @@ class HomeScreen extends StatelessWidget {
         children: [
           const Row(
             children: [
-              Icon(Icons.school, color: DjiTheme.amberWarn, size: 16),
+              Icon(Icons.school, color: DjiTheme.amberWarn, size: 15),
               SizedBox(width: 6),
               Expanded(
                 child: Text(
                   'Checklist & Academy L900',
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
-          _checkRow(
-            'Bateria Drone (${t.batteryPercent.toStringAsFixed(0)}% • ${t.batteryVoltage.toStringAsFixed(2)}V)',
-            t.batteryPercent > 30,
+          const SizedBox(height: 4),
+          Expanded(
+            child: SingleChildScrollView(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  _checkRow(
+                    'Bateria Drone (${t.batteryPercent.toStringAsFixed(0)}% • ${t.batteryVoltage.toStringAsFixed(2)}V)',
+                    t.batteryPercent > 30,
+                  ),
+                  _checkRow('GPS Travado (${t.satellites} satélites)', t.satellites >= 10),
+                  _checkRow(
+                    'RTH Preditivo (${s.smartBatteryRthEnabled ? "Ativo" : "Manual"})',
+                    s.smartBatteryRthEnabled,
+                  ),
+                ],
+              ),
+            ),
           ),
-          _checkRow('GPS Travado (${t.satellites} satélites)', t.satellites >= 10),
-          _checkRow(
-            'RTH Preditivo (${s.smartBatteryRthEnabled ? "Ativo" : "Manual"})',
-            s.smartBatteryRthEnabled,
-          ),
-          const Spacer(),
           const Text(
             'Dica: Em campo aberto, calibre a bússola ao mudar de cidade.',
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 10, color: DjiTheme.textSecondary),
+            style: TextStyle(fontSize: 9.5, color: DjiTheme.textSecondary),
           ),
         ],
       ),
